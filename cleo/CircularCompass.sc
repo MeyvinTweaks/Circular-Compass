@@ -38,7 +38,7 @@ GOTO main_loop
 
 drawCompass:  
     CLEO_CALL getCurrentAspectRatio 0 (iTempVar)
-    PRINT_FORMATTED_NOW "AR : %i" 1000 iTempVar
+    //PRINT_FORMATTED_NOW "AR : %i" 1000 iTempVar
     GET_ACTIVE_CAMERA_COORDINATES cam_x cam_y cam_z
     GET_ACTIVE_CAMERA_POINT_AT at_x at_y at_z
     dx = at_x - cam_x
