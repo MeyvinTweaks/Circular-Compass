@@ -1,5 +1,6 @@
 // by Meyvin Tweaks
 // Circular Compass
+// You need CLEO+: https://forum.mixmods.com.br/f141-gta3script-cleo/t5206-como-criar-scripts-com-cleo
 
 // CONSTANTS
 CONST_INT idCompass     10
@@ -38,7 +39,8 @@ GOTO main_loop
 
 drawCompass:  
     CLEO_CALL getCurrentAspectRatio 0 (iTempVar)
-    //PRINT_FORMATTED_NOW "AR : %i" 1000 iTempVar
+    //PRINT_FORMATTED_NOW "~y~AspectRatio : ~w~%i" 1000 iTempVar   //DEBUG
+
     GET_ACTIVE_CAMERA_COORDINATES cam_x cam_y cam_z
     GET_ACTIVE_CAMERA_POINT_AT at_x at_y at_z
     dx = at_x - cam_x
@@ -55,8 +57,8 @@ drawCompass:
         CASE 1  //16:9
             GET_LABEL_POINTER BufferMask128 i
             WRITE_STRUCT_OFFSET i 0  4 0.0  // x top left corner  
-            WRITE_STRUCT_OFFSET i 4  4 238.0  // y top middle half 1
-            WRITE_STRUCT_OFFSET i 8  4 22.25  // x top right corner 
+            WRITE_STRUCT_OFFSET i 4  4 5.0  // y top middle half 1
+            WRITE_STRUCT_OFFSET i 8  4 23.50  // x top right corner 
             WRITE_STRUCT_OFFSET i 12 4 317.0  // y top middle half 2
             WRITE_STRUCT_OFFSET i 16 4 0.0  // x bottom left corner 
             WRITE_STRUCT_OFFSET i 20 4 465.0  // y bottom middle half 1
@@ -157,33 +159,33 @@ drawCompass:
             DRAW_TEXTURE_PLUS 0 DRAW_EVENT_BEFORE_HUD (64.5 421.5) (sx sy) 0.0 0.0 FALSE 4 j 255 255 255 0           
             BREAK          
         CASE 5
-            /*                          //-+-----------------------WIP (not configured yet)
+                                      //-+-----------------------WIP (not configured yet)
 
             GET_LABEL_POINTER BufferMask128 i
             WRITE_STRUCT_OFFSET i 0  4 0.0  // x top left corner  
             WRITE_STRUCT_OFFSET i 4  4 40.0  // y top middle half 1
-            WRITE_STRUCT_OFFSET i 8  4 22.25  // x top right corner 
+            WRITE_STRUCT_OFFSET i 8  4 3.25  // x top right corner 
             WRITE_STRUCT_OFFSET i 12 4 300.50  // y top middle half 2
             WRITE_STRUCT_OFFSET i 16 4 0.0  // x bottom left corner 
             WRITE_STRUCT_OFFSET i 20 4 465.0  // y bottom middle half 1
-            WRITE_STRUCT_OFFSET i 24 4 170.25  // x bottom right corner 
+            WRITE_STRUCT_OFFSET i 24 4 147.25  // x bottom right corner 
             WRITE_STRUCT_OFFSET i 28 4 465.0  // y bottom middle half 2
 
             GET_LABEL_POINTER BufferMaskB128 j
-            WRITE_STRUCT_OFFSET j 0  4 141.0  // x top left corner  
+            WRITE_STRUCT_OFFSET j 0  4 87.10  // x top left corner  
             WRITE_STRUCT_OFFSET j 4  4 300.0 // y top middle half 1
             WRITE_STRUCT_OFFSET j 8  4 170.0  // x top right corner 
             WRITE_STRUCT_OFFSET j 12 4 300.0  // y top middle half 2
-            WRITE_STRUCT_OFFSET j 16 4 28.0 // x bottom left corner 
+            WRITE_STRUCT_OFFSET j 16 4 2.0 // x bottom left corner 
             WRITE_STRUCT_OFFSET j 20 4 430.0  // y bottom middle half 1
             WRITE_STRUCT_OFFSET j 24 4 180.0  // x bottom right corner 
             WRITE_STRUCT_OFFSET j 28 4 500.0  // y bottom middle half 2
 
             GET_FIXED_XY_ASPECT_RATIO (140.0 140.0) (sx sy)
-            DRAW_SPRITE idCompassBase (82.35 380.5) (sx sy) 255 255 255 255        
-            DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (82.35 380.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
+            DRAW_SPRITE idCompassBase (48.0 380.5) (sx sy) 255 255 255 255        
+            DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (48.0 380.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
             DRAW_TEXTURE_PLUS 0 DRAW_EVENT_BEFORE_HUD (64.5 421.5) (sx sy) 0.0 0.0 FALSE 4 j 255 255 255 0         
-            */  
+
             BREAK                      
         DEFAULT
             GET_LABEL_POINTER BufferMask128 i
@@ -208,32 +210,31 @@ drawCompass:
 
             GET_FIXED_XY_ASPECT_RATIO (140.0 140.0) (sx sy)
             DRAW_SPRITE idCompassBase (58.25 380.5) (sx sy) 255 255 255 255        
-            DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (58.0 380.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
+            DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (58.25 380.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
             DRAW_TEXTURE_PLUS 0 DRAW_EVENT_BEFORE_HUD (68.0 421.5) (sx sy) 0.0 0.0 FALSE 4 j 255 255 255 0
             BREAK
     ENDSWITCH
-
 /*
     // DEBUG FOR MASKING POSITION
     GET_LABEL_POINTER BufferMask128 i
     WRITE_STRUCT_OFFSET i 0  4 0.0  // x top left corner  
-    WRITE_STRUCT_OFFSET i 4  4 40.0  // y top middle half 1
-    WRITE_STRUCT_OFFSET i 8  4 22.25  // x top right corner 
-    WRITE_STRUCT_OFFSET i 12 4 300.50  // y top middle half 2
+    WRITE_STRUCT_OFFSET i 4  4 5.0  // y top middle half 1
+    WRITE_STRUCT_OFFSET i 8  4 23.50  // x top right corner 
+    WRITE_STRUCT_OFFSET i 12 4 317.0  // y top middle half 2
     WRITE_STRUCT_OFFSET i 16 4 0.0  // x bottom left corner 
     WRITE_STRUCT_OFFSET i 20 4 465.0  // y bottom middle half 1
-    WRITE_STRUCT_OFFSET i 24 4 170.25  // x bottom right corner 
+    WRITE_STRUCT_OFFSET i 24 4 160.25  // x bottom right corner 
     WRITE_STRUCT_OFFSET i 28 4 465.0  // y bottom middle half 2
 
     GET_LABEL_POINTER BufferMaskB128 j
-    WRITE_STRUCT_OFFSET j 0  4 141.0  // x top left corner  
-    WRITE_STRUCT_OFFSET j 4  4 300.0 // y top middle half 1
-    WRITE_STRUCT_OFFSET j 8  4 170.0  // x top right corner 
-    WRITE_STRUCT_OFFSET j 12 4 300.0  // y top middle half 2
-    WRITE_STRUCT_OFFSET j 16 4 28.0 // x bottom left corner 
-    WRITE_STRUCT_OFFSET j 20 4 430.0  // y bottom middle half 1
-    WRITE_STRUCT_OFFSET j 24 4 180.0  // x bottom right corner 
-    WRITE_STRUCT_OFFSET j 28 4 500.0  // y bottom middle half 2
+    WRITE_STRUCT_OFFSET j 0  4 145.0  // x top left corner  
+    WRITE_STRUCT_OFFSET j 4  4 100.0 // y top middle half 1
+    WRITE_STRUCT_OFFSET j 8  4 600.0  // x top right corner 
+    WRITE_STRUCT_OFFSET j 12 4 600.0  // y top middle half 2
+    WRITE_STRUCT_OFFSET j 16 4 6.50 // x bottom left corner 
+    WRITE_STRUCT_OFFSET j 20 4 600.0  // y bottom middle half 1
+    WRITE_STRUCT_OFFSET j 24 4 600.0  // x bottom right corner 
+    WRITE_STRUCT_OFFSET j 28 4 600.0  // y bottom middle half 2
 
     x = 80.0
     y = 80.0
@@ -261,14 +262,14 @@ drawCompass:
 
         GET_FIXED_XY_ASPECT_RATIO (140.0 140.0) (sx sy)
         USE_TEXT_COMMANDS FALSE
-        DRAW_SPRITE idCompassBase (82.35 380.5) (sx sy) 255 255 255 255        
-        DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (82.35 380.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
+
+        DRAW_SPRITE idCompassBase (58.25 380.5) (sx sy) 255 255 255 255        
+        DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (58.25 380.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
         DRAW_TEXTURE_PLUS 0 DRAW_EVENT_BEFORE_HUD (x y) (sx sy) 0.0 0.0 FALSE 4 i 255 255 255 255       
 
         PRINT_STRING_NOW "Drawning, (pos NUMPAD) (angle -+)" 10
     ENDWHILE
 */
-
 RETURN
 
 loadCompTextures:
@@ -281,7 +282,7 @@ RETURN
 }
 SCRIPT_END
 
-
+// CLEO_CALLS
 {
 //CLEO_CALL get_screen_aspect_ratio 0 var
 get_screen_aspect_ratio:
