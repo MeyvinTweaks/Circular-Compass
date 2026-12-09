@@ -14,7 +14,9 @@ WAIT 0
 WAIT 0
 WAIT 0
 WAIT 0
-LVAR_INT player_actor iTempVar rwCompass
+LVAR_INT player_actor iTempVar
+LVAR_INT is_in_interior is_hud_enabled is_opening_door hud_mode
+LVAR_INT rwCompass
 LVAR_INT i j     // mask texture pointers   
 LVAR_FLOAT cam_x cam_y cam_z x y
 LVAR_FLOAT at_x at_y at_z g
@@ -24,18 +26,55 @@ LVAR_FLOAT px py sx sy                                          //neg_sx - not u
 GOSUB loadCompTextures
 
 GET_PLAYER_CHAR 0 player_actor
+is_hud_enabled = TRUE
 
 main_loop:
     IF IS_PLAYER_PLAYING player_actor
         CLEO_CALL get_screen_aspect_ratio 0 (iTempVar)      
         CLEO_CALL storeCurrentAspectRatio 0 (iTempVar)        
 
-        USE_TEXT_COMMANDS FALSE
-        GOSUB drawCompass
+        GOSUB hudCheck
+        GOSUB openDoorCheck
+        GOSUB activeInteriorCheck       
+
+        IF IS_ON_SCRIPTED_CUTSCENE  // checks if the "widescreen" mode is active
+        OR IS_ON_CUTSCENE 
+        //OR IS_HUD_VISIBLE 
+        OR is_opening_door = TRUE
+        OR is_hud_enabled = FALSE
+        OR NOT is_in_interior = FALSE
+            USE_TEXT_COMMANDS TRUE
+        ELSE
+            USE_TEXT_COMMANDS FALSE
+            GOSUB drawCompass
+        ENDIF
+
     ENDIF
     WAIT 0
 GOTO main_loop
 
+activeInteriorCheck:
+    GET_AREA_VISIBLE (is_in_interior)
+RETURN
+
+hudCheck:
+    READ_MEMORY 0xBA6769 4 FALSE (hud_mode)
+    IF hud_mode = FALSE
+        is_hud_enabled = FALSE
+    ELSE
+        is_hud_enabled = TRUE
+    ENDIF
+RETURN
+
+openDoorCheck:
+    READ_MEMORY 0x96A7CC 4 FALSE (iTempVar)
+    IF iTempVar = 1
+    OR iTempVar = 2
+        is_opening_door = TRUE
+    ELSE
+        is_opening_door = FALSE
+    ENDIF
+RETURN
 
 drawCompass:  
     CLEO_CALL getCurrentAspectRatio 0 (iTempVar)
