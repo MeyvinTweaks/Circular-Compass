@@ -13,7 +13,7 @@ WAIT 0
 WAIT 0
 WAIT 0
 WAIT 0
-LVAR_INT player_actor rwCompass
+LVAR_INT player_actor iTempVar rwCompass
 LVAR_INT i j     // mask texture pointers   
 LVAR_FLOAT cam_x cam_y cam_z x y
 LVAR_FLOAT at_x at_y at_z g
@@ -26,16 +26,19 @@ GET_PLAYER_CHAR 0 player_actor
 
 main_loop:
     IF IS_PLAYER_PLAYING player_actor
-        
+        CLEO_CALL get_screen_aspect_ratio 0 (iTempVar)      
+        CLEO_CALL storeCurrentAspectRatio 0 (iTempVar)        
+
         USE_TEXT_COMMANDS FALSE
         GOSUB drawCompass
-        
-    WAIT 0
     ENDIF
+    WAIT 0
 GOTO main_loop
 
 
-drawCompass:
+drawCompass:  
+    CLEO_CALL getCurrentAspectRatio 0 (iTempVar)
+
     GET_ACTIVE_CAMERA_COORDINATES cam_x cam_y cam_z
     GET_ACTIVE_CAMERA_POINT_AT at_x at_y at_z
     dx = at_x - cam_x
@@ -47,48 +50,166 @@ drawCompass:
         comp_rotation -= 360.0
     ENDIF
 
-    // Ring repeats NESW 4x
-    comp_rotation /= 4.0
+    comp_rotation /= 4.0    // Ring repeats NESW 4x
+    SWITCH iTempVar // id:1 -16:9 | 2: -4:3 |3: - 16:10 |4: 5:4
+        CASE 1  //16:9
+            GET_LABEL_POINTER BufferMask128 i
+            WRITE_STRUCT_OFFSET i 0  4 0.0  // x top left corner  
+            WRITE_STRUCT_OFFSET i 4  4 238.0  // y top middle half 1
+            WRITE_STRUCT_OFFSET i 8  4 22.25  // x top right corner 
+            WRITE_STRUCT_OFFSET i 12 4 317.0  // y top middle half 2
+            WRITE_STRUCT_OFFSET i 16 4 0.0  // x bottom left corner 
+            WRITE_STRUCT_OFFSET i 20 4 465.0  // y bottom middle half 1
+            WRITE_STRUCT_OFFSET i 24 4 160.25  // x bottom right corner 
+            WRITE_STRUCT_OFFSET i 28 4 465.0  // y bottom middle half 2
 
-    // Mirroring the 'mirror'
-    GET_FIXED_XY_ASPECT_RATIO (220.0 220.0) (sx sy)
-    //DRAW_TEXTURE_PLUS rwCompassBase DRAW_EVENT_AFTER_DRAWING (58.0 421.5) (sx sy) 0.0 0.0 FALSE -1 -1 255 255 255 255
-    DRAW_SPRITE idCompassBase (58.0 421.5) (sx sy) 255 255 255 255
+            GET_LABEL_POINTER BufferMaskB128 j
+            WRITE_STRUCT_OFFSET j 0  4 145.0  // x top left corner  
+            WRITE_STRUCT_OFFSET j 4  4 100.0 // y top middle half 1
+            WRITE_STRUCT_OFFSET j 8  4 600.0  // x top right corner 
+            WRITE_STRUCT_OFFSET j 12 4 600.0  // y top middle half 2
+            WRITE_STRUCT_OFFSET j 16 4 6.50 // x bottom left corner 
+            WRITE_STRUCT_OFFSET j 20 4 600.0  // y bottom middle half 1
+            WRITE_STRUCT_OFFSET j 24 4 600.0  // x bottom right corner 
+            WRITE_STRUCT_OFFSET j 28 4 600.0  // y bottom middle half 2
 
-    //neg_sx = 0.0 - sx //this variable is NOT used
+            GET_FIXED_XY_ASPECT_RATIO (140.0 140.0) (sx sy)
+            DRAW_SPRITE idCompassBase (58.25 380.5) (sx sy) 255 255 255 255        
+            DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (58.25 380.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
+            DRAW_TEXTURE_PLUS 0 DRAW_EVENT_BEFORE_HUD (68.0 421.5) (sx sy) 0.0 0.0 FALSE 4 j 255 255 255 0
+            BREAK
+        CASE 2
+            GET_LABEL_POINTER BufferMask128 i
+            WRITE_STRUCT_OFFSET i 0  4 0.0  // x top left corner  
+            WRITE_STRUCT_OFFSET i 4  4 308.0  // y top middle half 1
+            WRITE_STRUCT_OFFSET i 8  4 22.25  // x top right corner 
+            WRITE_STRUCT_OFFSET i 12 4 303.0  // y top middle half 2
+            WRITE_STRUCT_OFFSET i 16 4 0.0  // x bottom left corner 
+            WRITE_STRUCT_OFFSET i 20 4 465.0  // y bottom middle half 1
+            WRITE_STRUCT_OFFSET i 24 4 160.25  // x bottom right corner 
+            WRITE_STRUCT_OFFSET i 28 4 465.0  // y bottom middle half 2
 
+            GET_LABEL_POINTER BufferMaskB128 j
+            WRITE_STRUCT_OFFSET j 0  4 192.0  // x top left corner  
+            WRITE_STRUCT_OFFSET j 4  4 100.0 // y top middle half 1
+            WRITE_STRUCT_OFFSET j 8  4 600.0  // x top right corner 
+            WRITE_STRUCT_OFFSET j 12 4 600.0  // y top middle half 2
+            WRITE_STRUCT_OFFSET j 16 4 6.50 // x bottom left corner 
+            WRITE_STRUCT_OFFSET j 20 4 600.0  // y bottom middle half 1
+            WRITE_STRUCT_OFFSET j 24 4 600.0  // x bottom right corner 
+            WRITE_STRUCT_OFFSET j 28 4 600.0  // y bottom middle half 2  
+
+            GET_FIXED_XY_ASPECT_RATIO (140.0 140.0) (sx sy)
+            DRAW_SPRITE idCompassBase (76.50 380.5) (sx sy) 255 255 255 255        
+            DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (76.50 380.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
+            DRAW_TEXTURE_PLUS 0 DRAW_EVENT_BEFORE_HUD (76.50 421.5) (sx sy) 0.0 0.0 FALSE 4 j 255 255 255 0           
+            BREAK 
+        CASE 3
+            GET_LABEL_POINTER BufferMask128 i
+            WRITE_STRUCT_OFFSET i 0  4 0.0  // x top left corner  
+            WRITE_STRUCT_OFFSET i 4  4 38.0  // y top middle half 1
+            WRITE_STRUCT_OFFSET i 8  4 22.25  // x top right corner 
+            WRITE_STRUCT_OFFSET i 12 4 311.50  // y top middle half 2
+            WRITE_STRUCT_OFFSET i 16 4 0.0  // x bottom left corner 
+            WRITE_STRUCT_OFFSET i 20 4 465.0  // y bottom middle half 1
+            WRITE_STRUCT_OFFSET i 24 4 160.25  // x bottom right corner 
+            WRITE_STRUCT_OFFSET i 28 4 465.0  // y bottom middle half 2
+
+            GET_LABEL_POINTER BufferMaskB128 j
+            WRITE_STRUCT_OFFSET j 0  4 108.0  // x top left corner  
+            WRITE_STRUCT_OFFSET j 4  4 300.0 // y top middle half 1
+            WRITE_STRUCT_OFFSET j 8  4 170.0  // x top right corner 
+            WRITE_STRUCT_OFFSET j 12 4 300.0  // y top middle half 2
+            WRITE_STRUCT_OFFSET j 16 4 30.0 // x bottom left corner 
+            WRITE_STRUCT_OFFSET j 20 4 430.0  // y bottom middle half 1
+            WRITE_STRUCT_OFFSET j 24 4 120.0  // x bottom right corner 
+            WRITE_STRUCT_OFFSET j 28 4 500.0  // y bottom middle half 2
+
+            GET_FIXED_XY_ASPECT_RATIO (140.0 140.0) (sx sy)
+            DRAW_SPRITE idCompassBase (64.5 380.5) (sx sy) 255 255 255 255        
+            DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (64.5 380.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
+            DRAW_TEXTURE_PLUS 0 DRAW_EVENT_BEFORE_HUD (64.5 421.5) (sx sy) 0.0 0.0 FALSE 4 j 255 255 255 0           
+            BREAK         
+        CASE 4
+            GET_LABEL_POINTER BufferMask128 i
+            WRITE_STRUCT_OFFSET i 0  4 0.0  // x top left corner  
+            WRITE_STRUCT_OFFSET i 4  4 40.0  // y top middle half 1
+            WRITE_STRUCT_OFFSET i 8  4 22.25  // x top right corner 
+            WRITE_STRUCT_OFFSET i 12 4 300.50  // y top middle half 2
+            WRITE_STRUCT_OFFSET i 16 4 0.0  // x bottom left corner 
+            WRITE_STRUCT_OFFSET i 20 4 465.0  // y bottom middle half 1
+            WRITE_STRUCT_OFFSET i 24 4 170.25  // x bottom right corner 
+            WRITE_STRUCT_OFFSET i 28 4 465.0  // y bottom middle half 2
+
+            GET_LABEL_POINTER BufferMaskB128 j
+            WRITE_STRUCT_OFFSET j 0  4 141.0  // x top left corner  
+            WRITE_STRUCT_OFFSET j 4  4 300.0 // y top middle half 1
+            WRITE_STRUCT_OFFSET j 8  4 170.0  // x top right corner 
+            WRITE_STRUCT_OFFSET j 12 4 300.0  // y top middle half 2
+            WRITE_STRUCT_OFFSET j 16 4 28.0 // x bottom left corner 
+            WRITE_STRUCT_OFFSET j 20 4 430.0  // y bottom middle half 1
+            WRITE_STRUCT_OFFSET j 24 4 180.0  // x bottom right corner 
+            WRITE_STRUCT_OFFSET j 28 4 500.0  // y bottom middle half 2
+
+            GET_FIXED_XY_ASPECT_RATIO (140.0 140.0) (sx sy)
+            DRAW_SPRITE idCompassBase (82.35 380.5) (sx sy) 255 255 255 255        
+            DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (82.35 380.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
+            DRAW_TEXTURE_PLUS 0 DRAW_EVENT_BEFORE_HUD (64.5 421.5) (sx sy) 0.0 0.0 FALSE 4 j 255 255 255 0           
+            BREAK                
+        DEFAULT
+            GET_LABEL_POINTER BufferMask128 i
+            WRITE_STRUCT_OFFSET i 0  4 0.0  // x top left corner  
+            WRITE_STRUCT_OFFSET i 4  4 238.0  // y top middle half 1
+            WRITE_STRUCT_OFFSET i 8  4 22.25  // x top right corner 
+            WRITE_STRUCT_OFFSET i 12 4 317.0  // y top middle half 2
+            WRITE_STRUCT_OFFSET i 16 4 0.0  // x bottom left corner 
+            WRITE_STRUCT_OFFSET i 20 4 465.0  // y bottom middle half 1
+            WRITE_STRUCT_OFFSET i 24 4 160.25  // x bottom right corner 
+            WRITE_STRUCT_OFFSET i 28 4 465.0  // y bottom middle half 2
+
+            GET_LABEL_POINTER BufferMaskB128 j
+            WRITE_STRUCT_OFFSET j 0  4 145.0  // x top left corner  
+            WRITE_STRUCT_OFFSET j 4  4 100.0 // y top middle half 1
+            WRITE_STRUCT_OFFSET j 8  4 600.0  // x top right corner 
+            WRITE_STRUCT_OFFSET j 12 4 600.0  // y top middle half 2
+            WRITE_STRUCT_OFFSET j 16 4 6.50 // x bottom left corner 
+            WRITE_STRUCT_OFFSET j 20 4 600.0  // y bottom middle half 1
+            WRITE_STRUCT_OFFSET j 24 4 600.0  // x bottom right corner 
+            WRITE_STRUCT_OFFSET j 28 4 600.0  // y bottom middle half 2
+
+            GET_FIXED_XY_ASPECT_RATIO (140.0 140.0) (sx sy)
+            DRAW_SPRITE idCompassBase (58.25 380.5) (sx sy) 255 255 255 255        
+            DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (58.0 380.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
+            DRAW_TEXTURE_PLUS 0 DRAW_EVENT_BEFORE_HUD (68.0 421.5) (sx sy) 0.0 0.0 FALSE 4 j 255 255 255 0
+            BREAK
+    ENDSWITCH
+
+/*
+    // DEBUG FOR MASKING POSITION
     GET_LABEL_POINTER BufferMask128 i
     WRITE_STRUCT_OFFSET i 0  4 0.0  // x top left corner  
-    WRITE_STRUCT_OFFSET i 4  4 238.0  // y top middle half 1
+    WRITE_STRUCT_OFFSET i 4  4 40.0  // y top middle half 1
     WRITE_STRUCT_OFFSET i 8  4 22.25  // x top right corner 
-    WRITE_STRUCT_OFFSET i 12 4 338.0  // y top middle half 2
+    WRITE_STRUCT_OFFSET i 12 4 300.50  // y top middle half 2
     WRITE_STRUCT_OFFSET i 16 4 0.0  // x bottom left corner 
     WRITE_STRUCT_OFFSET i 20 4 465.0  // y bottom middle half 1
-    WRITE_STRUCT_OFFSET i 24 4 60.25  // x bottom right corner 
+    WRITE_STRUCT_OFFSET i 24 4 170.25  // x bottom right corner 
     WRITE_STRUCT_OFFSET i 28 4 465.0  // y bottom middle half 2
 
     GET_LABEL_POINTER BufferMaskB128 j
-    WRITE_STRUCT_OFFSET j 0  4 150.0  // x top left corner  
-    WRITE_STRUCT_OFFSET j 4  4 100.0 // y top middle half 1
-    WRITE_STRUCT_OFFSET j 8  4 600.0  // x top right corner 
-    WRITE_STRUCT_OFFSET j 12 4 600.0  // y top middle half 2
-    WRITE_STRUCT_OFFSET j 16 4 32.20 // x bottom left corner 
-    WRITE_STRUCT_OFFSET j 20 4 600.0  // y bottom middle half 1
-    WRITE_STRUCT_OFFSET j 24 4 600.0  // x bottom right corner 
-    WRITE_STRUCT_OFFSET j 28 4 600.0  // y bottom middle half 2
-
-    DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (58.0 421.65) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
-    DRAW_TEXTURE_PLUS 0 DRAW_EVENT_BEFORE_HUD (68.0 421.5) (sx sy) 0.0 0.0 FALSE 4 j 255 255 255 0
-
-
-/*  // DEBUG FOR MASKING POSITION
+    WRITE_STRUCT_OFFSET j 0  4 141.0  // x top left corner  
+    WRITE_STRUCT_OFFSET j 4  4 300.0 // y top middle half 1
+    WRITE_STRUCT_OFFSET j 8  4 170.0  // x top right corner 
+    WRITE_STRUCT_OFFSET j 12 4 300.0  // y top middle half 2
+    WRITE_STRUCT_OFFSET j 16 4 28.0 // x bottom left corner 
+    WRITE_STRUCT_OFFSET j 20 4 430.0  // y bottom middle half 1
+    WRITE_STRUCT_OFFSET j 24 4 180.0  // x bottom right corner 
+    WRITE_STRUCT_OFFSET j 28 4 500.0  // y bottom middle half 2
 
     x = 80.0
     y = 80.0
-
     WHILE TRUE
         WAIT 0
-
         IF IS_KEY_PRESSED 107
             g +=@ 5.0
         ENDIF
@@ -109,10 +230,12 @@ drawCompass:
             y -=@ 5.0
         ENDIF
 
-        DRAW_TEXTURE_PLUS 0 DRAW_EVENT_BEFORE_HUD (x y) (200.0 200.0) g 0.0 TRUE 4 j 255 255 255 180
-        DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (58.0 422.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
-        //DRAW_TEXTURE_PLUS i DRAW_EVENT_BEFORE_HUD (300.0 300.0) (200.0 200.0) 0.0 0.0 TRUE 4 j 255 255 255 180
-        
+        GET_FIXED_XY_ASPECT_RATIO (140.0 140.0) (sx sy)
+        USE_TEXT_COMMANDS FALSE
+        DRAW_SPRITE idCompassBase (82.35 380.5) (sx sy) 255 255 255 255        
+        DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (82.35 380.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
+        DRAW_TEXTURE_PLUS 0 DRAW_EVENT_BEFORE_HUD (x y) (sx sy) 0.0 0.0 FALSE 4 i 255 255 255 255       
+
         PRINT_STRING_NOW "Drawning, (pos NUMPAD) (angle -+)" 10
     ENDWHILE
 */
@@ -130,10 +253,86 @@ RETURN
 SCRIPT_END
 
 
+{
+//CLEO_CALL get_screen_aspect_ratio 0 var
+get_screen_aspect_ratio:
+    LVAR_FLOAT val[3] fResX fResY fAspectRatio
+    LVAR_INT id
+    CLEO_CALL getCurrentResolution 0 (fResX fResY)
+    fAspectRatio = fResX
+    fAspectRatio /= fResY
+    val[0] = 16.0
+    val[1] = 9.0
+    val[2] = val[0]
+    val[2] /= val[1]    //16:9
+    IF fAspectRatio = val[2]    //16:9
+        id = 1  // id:1 -16:9 | 2: -4:3 |3: - 16:10 |4: 5/4
+        CLEO_RETURN 0 id
+    ELSE
+        val[0] = 4.0
+        val[1] = 3.0
+        val[2] = val[0]
+        val[2] /= val[1]    //4:3
+        IF fAspectRatio = val[2]    //4:3
+            id = 2  // id:1 -16:9 | 2: -4:3 |3: - 16:10 |4: 5/4
+            CLEO_RETURN 0 id
+        ELSE
+            val[0] = 16.0
+            val[1] = 10.0
+            val[2] = val[0]
+            val[2] /= val[1]    //16:10
+            IF fAspectRatio = val[2]    //16:10
+                id = 3  // id:1 -16:9 | 2: -4:3 |3: - 16:10 |4: 5/4
+                CLEO_RETURN 0 id
+            ELSE
+                val[0] = 5.0
+                val[1] = 4.0
+                val[2] = val[0]
+                val[2] /= val[1]    //5:4
+                IF fAspectRatio = val[2]    //5:4
+                    id = 4  // id:1 -16:9 | 2: -4:3 |3: - 16:10 |4: 5/4
+                    CLEO_RETURN 0 id
+                ENDIF
+            ENDIF
+        ENDIF
+    ENDIF
+CLEO_RETURN 0 0
+}
+{
+//CLEO_CALL getCurrentResolution 0 (fX fY)
+getCurrentResolution:
+    LVAR_INT iresX iresY
+    LVAR_FLOAT fresX fresY
+    GET_CURRENT_RESOLUTION (iresX iresY)
+    fresX =# iresX
+    fresY =# iresY
+CLEO_RETURN 0 (fresX fresY)
+}
+{
+//CLEO_CALL storeCurrentAspectRatio 0 var
+storeCurrentAspectRatio:
+    LVAR_INT inVal
+    LVAR_INT pActiveItem
+    GET_LABEL_POINTER Screen_AspectRatio pActiveItem
+    WRITE_MEMORY pActiveItem 4 inVal FALSE
+CLEO_RETURN 0
+}
+{
+//CLEO_CALL getCurrentAspectRatio 0 (var)
+getCurrentAspectRatio:
+    LVAR_INT pActiveItem
+    GET_LABEL_POINTER Screen_AspectRatio (pActiveItem)
+    READ_MEMORY (pActiveItem) 4 FALSE (pActiveItem)  
+CLEO_RETURN 0 pActiveItem
+}
 
 
+// Memory Thread
 
-
+Screen_AspectRatio:
+DUMP
+00000000    //id:1 - 16:9  | id:2 - 4:3
+ENDDUMP
 
 
 BufferMask128:
