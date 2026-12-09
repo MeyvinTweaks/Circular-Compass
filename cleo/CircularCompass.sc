@@ -38,7 +38,7 @@ GOTO main_loop
 
 drawCompass:  
     CLEO_CALL getCurrentAspectRatio 0 (iTempVar)
-
+    PRINT_FORMATTED_NOW "AR : %i" 1000 iTempVar
     GET_ACTIVE_CAMERA_COORDINATES cam_x cam_y cam_z
     GET_ACTIVE_CAMERA_POINT_AT at_x at_y at_z
     dx = at_x - cam_x
@@ -51,7 +51,7 @@ drawCompass:
     ENDIF
 
     comp_rotation /= 4.0    // Ring repeats NESW 4x
-    SWITCH iTempVar // id:1 -16:9 | 2: -4:3 |3: - 16:10 |4: 5:4
+    SWITCH iTempVar // id:1 -16:9 | 2: -4:3 |3: - 16:10 |4: 5:4 |5: 32:15 (Widescreen Resolution)
         CASE 1  //16:9
             GET_LABEL_POINTER BufferMask128 i
             WRITE_STRUCT_OFFSET i 0  4 0.0  // x top left corner  
@@ -155,7 +155,36 @@ drawCompass:
             DRAW_SPRITE idCompassBase (82.35 380.5) (sx sy) 255 255 255 255        
             DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (82.35 380.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
             DRAW_TEXTURE_PLUS 0 DRAW_EVENT_BEFORE_HUD (64.5 421.5) (sx sy) 0.0 0.0 FALSE 4 j 255 255 255 0           
-            BREAK                
+            BREAK          
+        CASE 5
+            /*                          //-+-----------------------WIP (not configured yet)
+
+            GET_LABEL_POINTER BufferMask128 i
+            WRITE_STRUCT_OFFSET i 0  4 0.0  // x top left corner  
+            WRITE_STRUCT_OFFSET i 4  4 40.0  // y top middle half 1
+            WRITE_STRUCT_OFFSET i 8  4 22.25  // x top right corner 
+            WRITE_STRUCT_OFFSET i 12 4 300.50  // y top middle half 2
+            WRITE_STRUCT_OFFSET i 16 4 0.0  // x bottom left corner 
+            WRITE_STRUCT_OFFSET i 20 4 465.0  // y bottom middle half 1
+            WRITE_STRUCT_OFFSET i 24 4 170.25  // x bottom right corner 
+            WRITE_STRUCT_OFFSET i 28 4 465.0  // y bottom middle half 2
+
+            GET_LABEL_POINTER BufferMaskB128 j
+            WRITE_STRUCT_OFFSET j 0  4 141.0  // x top left corner  
+            WRITE_STRUCT_OFFSET j 4  4 300.0 // y top middle half 1
+            WRITE_STRUCT_OFFSET j 8  4 170.0  // x top right corner 
+            WRITE_STRUCT_OFFSET j 12 4 300.0  // y top middle half 2
+            WRITE_STRUCT_OFFSET j 16 4 28.0 // x bottom left corner 
+            WRITE_STRUCT_OFFSET j 20 4 430.0  // y bottom middle half 1
+            WRITE_STRUCT_OFFSET j 24 4 180.0  // x bottom right corner 
+            WRITE_STRUCT_OFFSET j 28 4 500.0  // y bottom middle half 2
+
+            GET_FIXED_XY_ASPECT_RATIO (140.0 140.0) (sx sy)
+            DRAW_SPRITE idCompassBase (82.35 380.5) (sx sy) 255 255 255 255        
+            DRAW_TEXTURE_PLUS rwCompass DRAW_EVENT_AFTER_HUD (82.35 380.0) (sx sy) comp_rotation 0.0 FALSE 4 i 255 255 255 255
+            DRAW_TEXTURE_PLUS 0 DRAW_EVENT_BEFORE_HUD (64.5 421.5) (sx sy) 0.0 0.0 FALSE 4 j 255 255 255 0         
+            */  
+            BREAK                      
         DEFAULT
             GET_LABEL_POINTER BufferMask128 i
             WRITE_STRUCT_OFFSET i 0  4 0.0  // x top left corner  
@@ -266,7 +295,7 @@ get_screen_aspect_ratio:
     val[2] = val[0]
     val[2] /= val[1]    //16:9
     IF fAspectRatio = val[2]    //16:9
-        id = 1  // id:1 -16:9 | 2: -4:3 |3: - 16:10 |4: 5/4
+        id = 1  // id:1 -16:9 | 2: -4:3 |3: - 16:10 |4: 5:4 |5: 32:15
         CLEO_RETURN 0 id
     ELSE
         val[0] = 4.0
@@ -290,9 +319,19 @@ get_screen_aspect_ratio:
                 val[2] = val[0]
                 val[2] /= val[1]    //5:4
                 IF fAspectRatio = val[2]    //5:4
-                    id = 4  // id:1 -16:9 | 2: -4:3 |3: - 16:10 |4: 5/4
+                    id = 4  // id:1 -16:9 | 2: -4:3 |3: - 16:10 |4: 5:4
                     CLEO_RETURN 0 id
-                ENDIF
+
+                ELSE
+                    val[0] = 32.0
+                    val[1] = 15.0
+                    val[2] = val[0]
+                    val[2] /= val[1]    //5:4
+                    IF fAspectRatio = val[2]    //5:4
+                        id = 5  // id:1 -16:9 | 2: -4:3 |3: - 16:10 |4: 5:4 |5: 32:15
+                        CLEO_RETURN 0 id
+                    ENDIF         
+                ENDIF   
             ENDIF
         ENDIF
     ENDIF
@@ -350,3 +389,28 @@ DUMP
 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 //96
 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 //128
 ENDDUMP
+
+
+
+
+/*
+
+
+
+                                    y top middle half 1    =    y top middle half 2
+            x top left corner    __________________________||_________________________ x top right corner
+                                 |                                                   |
+                                 |                                                   |
+                                 |                                                   |
+                                 |                                                   |
+                                 |                                                   |
+         x bottom left corner    |_________________________||________________________| x bottom right corner
+
+                                   y bottom middle half 1   =     y bottom middle half 2
+  
+                                                Increase Value = Move Up
+                                                Decrease Value = Move Down
+
+
+
+*/ 
